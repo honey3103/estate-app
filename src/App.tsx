@@ -216,21 +216,7 @@ function App() {
       <NavBar items={navItems} />
 
       <div className="min-h-screen bg-secondary text-contrast">
-        <header className="border-b border-contrast/10 bg-secondary/80 backdrop-blur-xl pt-16 sm:pt-4">
-          <div className="mx-auto flex max-w-6xl items-center justify-center px-6 py-5">
-            <a href="#top" className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-lg font-heading font-semibold text-white shadow-accent">
-                BN
-              </span>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.32em] text-contrast/70">BrickNest Estates</p>
-                <p className="font-heading text-xl font-semibold text-contrast">BrickNest Realty Collective</p>
-              </div>
-            </a>
-          </div>
-        </header>
-
-        <main id="top" className="relative overflow-hidden">
+        <main id="top" className="relative overflow-hidden pt-20">
           <section className="relative bg-surface text-contrast">
             <div className="absolute inset-0 bg-hero-gradient" />
             <div
