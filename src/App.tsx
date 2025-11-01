@@ -28,8 +28,8 @@ interface NavItem {
 
 function App() {
   const navItems: NavItem[] = [
-    { name: 'Featured', url: '#featured', icon: Star },
-    { name: 'Search', url: '#search', icon: Search },
+    { name: 'Home', url: '#top', icon: Home },
+    { name: 'Featured', url: '#search', icon: Star },
     { name: 'Why Us', url: '#why', icon: Award },
     { name: 'Testimonials', url: '#testimonials', icon: MessageCircle },
     { name: 'Contact', url: '#contact', icon: Phone },
