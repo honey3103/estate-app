@@ -19,8 +19,6 @@ interface NavBarProps {
 
 export function NavBar({ items, className }: NavBarProps) {
   const [activeTab, setActiveTab] = useState(items[0]?.name ?? "");
-  const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
 
   useEffect(() => {
     if (!items.length) {
@@ -30,50 +28,48 @@ export function NavBar({ items, className }: NavBarProps) {
     setActiveTab(items[0].name);
   }, [items]);
 
+  // Scroll spy: automatically update active tab based on scroll position
   useEffect(() => {
     const handleScroll = () => {
-      const currentScrollY = window.scrollY;
+      const sections = items.map((item) => {
+        const id = item.url.replace("#", "");
+        const element = document.getElementById(id);
+        return { name: item.name, element };
+      });
 
-      if (currentScrollY < 10) {
-        // Always show navbar at the top
-        setIsVisible(true);
-      } else if (currentScrollY > lastScrollY) {
-        // Scrolling down - hide navbar
-        setIsVisible(false);
-      } else {
-        // Scrolling up - show navbar
-        setIsVisible(true);
+      const scrollPosition = window.scrollY + 150; // Offset for better UX
+
+      // Find which section is currently in view
+      for (let i = sections.length - 1; i >= 0; i--) {
+        const section = sections[i];
+        if (section.element) {
+          const offsetTop = section.element.offsetTop;
+          if (scrollPosition >= offsetTop) {
+            setActiveTab(section.name);
+            break;
+          }
+        }
       }
-
-      setLastScrollY(currentScrollY);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll(); // Call once on mount
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [lastScrollY]);
+  }, [items]);
 
   if (!items.length) {
     return null;
   }
 
   return (
-    <motion.div
+    <div
       className={cn(
         "fixed bottom-0 sm:top-0 left-1/2 -translate-x-1/2 z-50 mb-6 sm:pt-6",
         className,
       )}
-      initial={{ y: 0, opacity: 1 }}
-      animate={{
-        y: isVisible ? 0 : -100,
-        opacity: isVisible ? 1 : 0,
-      }}
-      transition={{
-        duration: 0.3,
-        ease: "easeInOut",
-      }}
     >
       <div className="flex items-center gap-3 bg-background/5 border border-border backdrop-blur-lg py-1 px-1 rounded-full shadow-lg">
         {items.map((item) => {
@@ -117,6 +113,6 @@ export function NavBar({ items, className }: NavBarProps) {
           );
         })}
       </div>
-    </motion.div>
+    </div>
   );
 }
