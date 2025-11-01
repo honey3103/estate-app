@@ -12,112 +12,19 @@ import {
   Search,
   Award,
   Phone,
+  X,
 } from 'lucide-react'
 import { NavBar } from './components/ui/tubelight-navbar'
-
-interface Property {
-  id: number
-  name: string
-  location: string
-  price: string
-  image: string
-  tag: string
-  highlights: string[]
-}
-
-interface Testimonial {
-  id: number
-  quote: string
-  name: string
-  title: string
-  avatar: string
-}
-
-interface Stat {
-  id: number
-  label: string
-  value: number
-  suffix: string
-  description: string
-}
+import { featuredProperties, cityOptions, propertyTypes } from './data/properties'
+import { testimonials } from './data/testimonials'
+import { stats } from './data/stats'
+import { usePropertySearch } from './hooks/usePropertySearch'
 
 interface NavItem {
   name: string
   url: string
   icon: LucideIcon
 }
-
-const featuredProperties: Property[] = [
-  {
-    id: 1,
-    name: 'BrickNest Residences',
-    location: 'Worli Sea Face, Mumbai',
-    price: '₹3.2 Cr onwards',
-    image:
-      'https://images.unsplash.com/photo-1505691723518-36a5ac3be353?auto=format&fit=crop&w=1200&q=80',
-    tag: 'Luxury Apartment',
-    highlights: ['Sea-facing decks', '3-5 BHK'],
-  },
-  {
-    id: 2,
-    name: 'Verdant Heights',
-    location: 'Indiranagar, Bengaluru',
-    price: '₹1.75 Cr onwards',
-    image:
-      'https://images.unsplash.com/photo-1479839672679-a46483c0e7c8?auto=format&fit=crop&w=1200&q=80',
-    tag: 'Smart Living',
-    highlights: ['Wellness deck', 'EV ready parking'],
-  },
-  {
-    id: 3,
-    name: 'Heritage Enclave',
-    location: 'Golf Course Road, Gurugram',
-    price: '₹2.4 Cr onwards',
-    image:
-      'https://images.unsplash.com/photo-1501183638710-841dd1904471?auto=format&fit=crop&w=1200&q=80',
-    tag: 'Premium Villas',
-    highlights: ['Private courtyards', 'Club privileges'],
-  },
-]
-
-const testimonials: Testimonial[] = [
-  {
-    id: 1,
-    quote:
-      'The BrickNest concierge team curated options that perfectly matched our lifestyle. Virtual walk-throughs and swift follow-ups made buying effortless.',
-    name: 'Ritu Sharma',
-    title: 'VP, Fintech Unicorn · Mumbai',
-    avatar:
-      'https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&w=200&q=80',
-  },
-  {
-    id: 2,
-    quote:
-      'From the first call to site visit coordination, everything felt premium. The team truly understands luxury buyers in India.',
-    name: 'Arjun Nair',
-    title: 'Founder, Design Collective · Bengaluru',
-    avatar:
-      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80',
-  },
-  {
-    id: 3,
-    quote:
-      'Their verified builder network and market intelligence helped us invest in a high-growth corridor with confidence.',
-    name: 'Neha Gupta',
-    title: 'Director, Gupta Realty Funds · Gurugram',
-    avatar:
-      'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=200&q=80',
-  },
-]
-
-const stats: Stat[] = [
-  { id: 1, label: 'Happy Buyers', value: 5000, suffix: '+', description: 'Families moved into premium homes.' },
-  { id: 2, label: 'Verified Projects', value: 200, suffix: '+', description: 'Handpicked developments across India.' },
-  { id: 3, label: 'Partner Builders', value: 100, suffix: '+', description: 'Trusted alliances with top developers.' },
-]
-
-const cityOptions = ['Mumbai', 'Delhi NCR', 'Bengaluru', 'Hyderabad', 'Pune']
-const propertyTypes = ['Buy', 'Rent', 'Commercial', 'Luxury Villas']
 
 function App() {
   const navItems: NavItem[] = [
@@ -127,6 +34,8 @@ function App() {
     { name: 'Testimonials', url: '#testimonials', icon: MessageCircle },
     { name: 'Contact', url: '#contact', icon: Phone },
   ]
+
+  const { filters, filteredProperties, isSearching, updateFilter, handleSearch, resetSearch } = usePropertySearch(featuredProperties)
 
   useEffect(() => {
     let mounted = true
@@ -375,7 +284,7 @@ function App() {
                   <Search size={18} /> Explore Properties
                 </a>
                 <a
-                  href="tel:+919876543210"
+                  href={`tel:${import.meta.env.VITE_PHONE_NUMBER || '+919876543210'}`}
                   className="inline-flex items-center gap-3 rounded-full border border-contrast/20 px-6 py-3 font-heading text-sm font-semibold uppercase tracking-wide text-contrast/90 transition hover:border-contrast/40 hover:bg-muted/40"
                 >
                   <PhoneCall size={18} /> Contact Agent
@@ -400,41 +309,73 @@ function App() {
             <div className="mx-auto max-w-5xl rounded-3xl border border-contrast/10 bg-muted/60 shadow-glass backdrop-blur-xl">
               <div className="grid gap-6 px-6 py-10 md:grid-cols-[1.2fr,1fr,1fr,0.8fr] md:px-10">
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-contrast/70">City</label>
+                  <label htmlFor="city-select" className="mb-2 block text-sm font-semibold text-contrast/70">City</label>
                   <div className="flex items-center gap-2 rounded-2xl border border-contrast/15 bg-muted/80 px-4 py-3 shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30">
                     <MapPin size={18} className="text-primary" />
-                    <select className="w-full border-none bg-transparent text-sm font-medium text-contrast outline-none">
+                    <select
+                      id="city-select"
+                      value={filters.city}
+                      onChange={(e) => updateFilter('city', e.target.value)}
+                      className="w-full border-none bg-transparent text-sm font-medium text-contrast outline-none"
+                    >
                       {cityOptions.map((city) => (
-                        <option key={city}>{city}</option>
+                        <option key={city} value={city}>{city}</option>
                       ))}
                     </select>
                   </div>
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-contrast/70">Property Type</label>
+                  <label htmlFor="property-type-select" className="mb-2 block text-sm font-semibold text-contrast/70">Property Type</label>
                   <div className="flex items-center gap-2 rounded-2xl border border-contrast/15 bg-muted/80 px-4 py-3 shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30">
                     <Home size={18} className="text-primary" />
-                    <select className="w-full border-none bg-transparent text-sm font-medium text-contrast outline-none">
+                    <select
+                      id="property-type-select"
+                      value={filters.propertyType}
+                      onChange={(e) => updateFilter('propertyType', e.target.value)}
+                      className="w-full border-none bg-transparent text-sm font-medium text-contrast outline-none"
+                    >
                       {propertyTypes.map((type) => (
-                        <option key={type}>{type}</option>
+                        <option key={type} value={type}>{type}</option>
                       ))}
                     </select>
                   </div>
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-contrast/70">Budget (₹)</label>
+                  <label htmlFor="budget-input" className="mb-2 block text-sm font-semibold text-contrast/70">Budget (₹)</label>
                   <input
+                    id="budget-input"
                     type="text"
+                    value={filters.budget}
+                    onChange={(e) => updateFilter('budget', e.target.value)}
                     placeholder="1.5 Cr - 4 Cr"
                     className="h-[52px] w-full rounded-2xl border border-contrast/15 bg-muted/80 px-4 text-sm font-medium text-contrast placeholder:text-contrast/40 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                   />
                 </div>
                 <div className="flex items-end">
-                  <button className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 font-heading text-sm font-semibold uppercase tracking-wide text-white shadow-lg shadow-primary/30 transition hover:-translate-y-0.5 hover:shadow-xl">
+                  <button
+                    onClick={handleSearch}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 font-heading text-sm font-semibold uppercase tracking-wide text-white shadow-lg shadow-primary/30 transition hover:-translate-y-0.5 hover:shadow-xl"
+                    aria-label="Search properties"
+                  >
                     <Search size={18} /> Search
                   </button>
                 </div>
               </div>
+              {isSearching && (
+                <div className="border-t border-contrast/10 px-6 py-4 md:px-10">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-contrast/70">
+                      Found {filteredProperties.length} {filteredProperties.length === 1 ? 'property' : 'properties'}
+                    </p>
+                    <button
+                      onClick={resetSearch}
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-contrast"
+                    >
+                      <X size={16} /> Clear filters
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </section>
 
@@ -454,23 +395,31 @@ function App() {
 
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.4em] text-primary/80">Featured Properties</p>
-                <h2 className="mt-3 font-heading text-4xl font-bold text-contrast">Curated Residences for 2025</h2>
+                <p className="text-xs font-semibold uppercase tracking-[0.4em] text-primary/80">
+                  {isSearching ? 'Search Results' : 'Featured Properties'}
+                </p>
+                <h2 className="mt-3 font-heading text-4xl font-bold text-contrast">
+                  {isSearching ? `Properties in ${filters.city}` : 'Curated Residences for 2025'}
+                </h2>
                 <p className="mt-2 max-w-2xl text-base text-contrast/70">
-                  Discover homes shaped for modern Indian living. Every listing is vetted for design excellence,
-                  investment potential, and urban connectivity.
+                  {isSearching
+                    ? `Showing ${filteredProperties.length} ${filteredProperties.length === 1 ? 'property' : 'properties'} matching your search criteria.`
+                    : 'Discover homes shaped for modern Indian living. Every listing is vetted for design excellence, investment potential, and urban connectivity.'}
                 </p>
               </div>
-              <a
-                href="#"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-contrast"
-              >
-                View all collections <ArrowRight size={18} />
-              </a>
+              {!isSearching && (
+                <a
+                  href="#"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-contrast"
+                >
+                  View all collections <ArrowRight size={18} />
+                </a>
+              )}
             </div>
 
             <div className="mt-12 grid gap-8 md:grid-cols-3">
-              {featuredProperties.map((property) => (
+              {filteredProperties.length > 0 ? (
+                filteredProperties.map((property) => (
                 <article
                   key={property.id}
                   className="property-card group relative overflow-hidden rounded-3xl border border-contrast/10 bg-surface shadow-glass backdrop-blur-xl"
@@ -508,7 +457,22 @@ function App() {
                     </div>
                   </div>
                 </article>
-              ))}
+                ))
+              ) : (
+                <div className="col-span-3 flex flex-col items-center justify-center py-16 text-center">
+                  <div className="rounded-full bg-muted/50 p-6 mb-4">
+                    <Search size={48} className="text-primary/50" />
+                  </div>
+                  <h3 className="font-heading text-2xl font-semibold text-contrast mb-2">No properties found</h3>
+                  <p className="text-contrast/70 mb-6">Try adjusting your search criteria to find more properties.</p>
+                  <button
+                    onClick={resetSearch}
+                    className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-heading text-sm font-semibold uppercase tracking-wide text-white shadow-lg shadow-primary/30 transition hover:-translate-y-0.5 hover:shadow-xl"
+                  >
+                    View all properties
+                  </button>
+                </div>
+              )}
             </div>
           </section>
 
@@ -641,13 +605,13 @@ function App() {
               </p>
               <div className="flex flex-wrap items-center justify-center gap-4">
                 <a
-                  href="https://wa.me/919876543210"
+                  href={`https://wa.me/${import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210'}`}
                   className="inline-flex items-center gap-2 rounded-full bg-contrast px-6 py-3 font-heading text-sm font-semibold uppercase tracking-wide text-secondary shadow-lg transition hover:-translate-y-0.5"
                 >
                   <MessageCircle size={18} /> Chat with Concierge
                 </a>
                 <a
-                  href="tel:+919876543210"
+                  href={`tel:${import.meta.env.VITE_PHONE_NUMBER || '+919876543210'}`}
                   className="inline-flex items-center gap-3 rounded-full border border-contrast/40 px-6 py-3 font-heading text-sm font-semibold uppercase tracking-wide text-contrast transition hover:border-contrast/60 hover:bg-muted/40"
                 >
                   <PhoneCall size={18} /> Request Call Back
